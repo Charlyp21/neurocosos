@@ -30,11 +30,13 @@ public/assets/
 
 ## Fase 2 – Jugador y mundo (necesarios ahora)
 
+> **City Mega Pack (GrafxKid):** los archivos marcados se generan con `python3 scripts/extract_city_mega.py` (`--lista` para ver personajes, `--personaje <nombre>` para cambiarlo). Arte nativo a 16 px, dibujado a x2 (`src/config/art.js`). El suelo y las plataformas salen como piezas sueltas en `tilesets/` (`ground_grass`, `ground_sidewalk`, `platform_left/mid/right`) en lugar de un tileset único, mientras no usemos Tiled.
+
 ### Sprites (`sprites/`)
 
 | ✔ | Archivo | Tamaño frame | Frames | Notas |
 |---|---|---|---|---|
-| [ ] | `player.png` | 32×48 | idle (2–4), run (6), jump (1), fall (1) | Un solo spritesheet, filas por animación o una fila continua (dime el orden). Mirando a la derecha; se voltea por código. |
+| [x] | `player.png` | 32×32 (City Mega Pack) | idle (2–4), run (6), jump (1), fall (1) | Un solo spritesheet, filas por animación o una fila continua (dime el orden). Mirando a la derecha; se voltea por código. |
 | [ ] | `pill.png` | 16×16 | 1–4 (brillo/flotar) | Pastilla coleccionable. |
 | [ ] | `goal.png` | 32×64 (aprox.) | 1–2 | Puerta/entrada de la escuela como meta. |
 
@@ -54,9 +56,9 @@ Parallax: cada capa se repite en horizontal (tileable), altura 540 px.
 
 | ✔ | Archivo | Tamaño | Notas |
 |---|---|---|---|
-| [ ] | `bg_cielo.png` | 960×540 (o 480×270 si lo escalas ×2) | Cielo, no se mueve o muy lento. |
-| [ ] | `bg_lejos.png` | ancho tileable ×540 | Siluetas de edificios lejanos. |
-| [ ] | `bg_cerca.png` | ancho tileable ×540 | Edificios/árboles cercanos. |
+| [x] | `bg_cielo.png` | 960×540 (o 480×270 si lo escalas ×2) | Cielo, no se mueve o muy lento. |
+| [x] | `bg_lejos.png` | ancho tileable ×540 | Siluetas de edificios lejanos. |
+| [x] | `bg_cerca.png` | ancho tileable ×540 | Edificios/árboles cercanos. |
 
 ### Mapa (`maps/`)
 

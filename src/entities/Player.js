@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { PLAYER } from '../config/balance.js';
-import { PLAYER_BODY, PLAYER_SCALE } from '../config/playerSprites.js';
+import { PLAYER_BODY, PLAYER_SCALE, PLAYER_DEFAULT } from '../config/playerSprites.js';
 
 export const PlayerState = Object.freeze({
   IDLE: 'IDLE',
@@ -18,11 +18,12 @@ const ANIM_BY_STATE = {
 
 export default class Player extends Phaser.Physics.Arcade.Sprite {
   constructor(scene, x, y) {
-    super(scene, x, y, 'player_idle', 0);
+    super(scene, x, y, PLAYER_DEFAULT.key, PLAYER_DEFAULT.frame);
     scene.add.existing(this);
     scene.physics.add.existing(this);
 
     this.setScale(PLAYER_SCALE);
+    this.setVertexRoundMode('fullAuto');
     this.body.setSize(PLAYER_BODY.width, PLAYER_BODY.height);
     this.body.setOffset(PLAYER_BODY.offsetX, PLAYER_BODY.offsetY);
     this.setCollideWorldBounds(true);

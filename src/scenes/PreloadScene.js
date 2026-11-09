@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT } from '../config/balance.js';
 import { PLAYER_SHEETS, PLAYER_ANIMS } from '../config/playerSprites.js';
+import { WORLD_IMAGES } from '../config/art.js';
 
 export default class PreloadScene extends Phaser.Scene {
   constructor() {
@@ -21,13 +22,16 @@ export default class PreloadScene extends Phaser.Scene {
     for (const s of Object.values(PLAYER_SHEETS)) {
       this.load.spritesheet(s.key, s.url, { frameWidth: s.frame, frameHeight: s.frame });
     }
+    for (const [key, url] of Object.entries(WORLD_IMAGES)) {
+      this.load.image(key, url);
+    }
   }
 
   create() {
     for (const a of PLAYER_ANIMS) {
       this.anims.create({
         key: a.key,
-        frames: this.anims.generateFrameNumbers(a.sheet, { start: 0, end: a.frames - 1 }),
+        frames: this.anims.generateFrameNumbers(a.sheet, { frames: a.frames }),
         frameRate: a.fps,
         repeat: a.repeat
       });

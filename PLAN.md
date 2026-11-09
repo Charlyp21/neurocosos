@@ -223,6 +223,7 @@ Estado actual del código: prototipo en `main.js` con `Pharmacokinetics`, medido
 |---|---|
 | 2026-10-21 | Módulo `Pharmacokinetics`, medidor y prototipo jugable (jugador, plataformas, pastillas) |
 | 2026-11-04 | Creación de este plan |
+| 2026-11-09 | Arte de City Mega Pack (GrafxKid): `scripts/extract_city_mega.py`, jugador (chica), suelo por zona, plataformas en 3 piezas, parallax de 3 capas a x2 |
 | 2026-11-04 | Fase 2 (parcial): `Player`, `InputController` (teclado+táctil), cámara con lookahead/deadzone, parallax, nivel provisional de 12000 px, texturas procedurales |
 | 2026-11-04 | Fase 1: zonas, eventos, acumuladores, `ConditionSystem`, 13 tests (`npm test`), meta provisional, reinicio con R |
 | 2026-11-04 | Fix: sobredosis letal no se detectaba (el decaimiento del mismo frame la anulaba); `ke` 0.03 → 0.06 |

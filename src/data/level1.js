@@ -41,7 +41,7 @@ export function buildLevel(seed = 7) {
     const w = 128 + Math.floor(rnd() * 3) * 32;
     tier = Math.min(tiers - 1, Math.max(0, tier + Math.floor(rnd() * 3) - 1));
     const y = GROUND_TOP - 100 * (tier + 1);
-    platforms.push({ x: x + w / 2, y, w, h: 16 });
+    platforms.push({ x: x + w / 2, y, w, h: 32 }); // 16 px nativos x2
 
     if (rnd() < 0.3) pills.push({ x: x + w / 2, y: y - 24 });
 

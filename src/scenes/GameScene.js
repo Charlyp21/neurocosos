@@ -8,6 +8,7 @@ import { buildLevel, zoneAt, GROUND_TOP } from '../data/level1.js';
 import {
   PILL_DOSE, MAX_DELTA_MS, GAME_WIDTH, GAME_HEIGHT, GROUND_HEIGHT, CAMERA
 } from '../config/balance.js';
+import { PIXEL_SCALE, PARALLAX, GROUND_BY_ZONE } from '../config/art.js';
 
 // Medidor de concentración plasmática (esquina superior derecha)
 const GAUGE = { x: GAME_WIDTH - 60, y: 20, width: 40, height: 200, maxValue: 100 };
@@ -42,27 +43,60 @@ export default class GameScene extends Phaser.Scene {
 
   // --- Construcción ---------------------------------------------------------
 
+  /**
+   * TileSprite de pixel art a escala entera: se crea en píxeles nativos y se
+   * escala con PIXEL_SCALE (así tilePositionX también va en píxeles nativos).
+   */
+  pixelTiles(x, y, w, h, texture) {
+    const s = PIXEL_SCALE;
+    return this.add.tileSprite(x, y, Math.ceil(w / s), Math.ceil(h / s), texture)
+      .setOrigin(0)
+      .setScale(s)
+      .setVertexRoundMode('fullAuto');
+  }
+
+  /** Imagen de pixel art a escala entera con redondeo de vértices activo. */
+  pixelImage(x, y, texture) {
+    return this.add.image(x, y, texture)
+      .setOrigin(0)
+      .setScale(PIXEL_SCALE)
+      .setVertexRoundMode('fullAuto');
+  }
+
   createBackground() {
-    const sky = this.add.tileSprite(0, 0, GAME_WIDTH, GAME_HEIGHT, 'bg_sky').setOrigin(0).setScrollFactor(0).setDepth(-30);
-    this.layers = [
-      { sprite: this.add.tileSprite(0, GAME_HEIGHT - 512, GAME_WIDTH, 512, 'bg_far').setOrigin(0).setScrollFactor(0).setDepth(-20), factor: 0.2 },
-      { sprite: this.add.tileSprite(0, GAME_HEIGHT - 512, GAME_WIDTH, 512, 'bg_near').setOrigin(0).setScrollFactor(0).setDepth(-10), factor: 0.5 }
-    ];
-    this.sky = sky;
+    // El cielo es opaco: el color de fondo de la cámara rellena lo que quede arriba
+    this.cameras.main.setBackgroundColor('#68cbff');
+    this.layers = PARALLAX.map((layer, i) => {
+      const h = this.textures.get(layer.key).getSourceImage().height * PIXEL_SCALE;
+      const sprite = this.pixelTiles(0, layer.bottom - h, GAME_WIDTH, h, layer.key)
+        .setScrollFactor(0).setDepth(-30 + i);
+      return { sprite, factor: layer.factor };
+    });
   }
 
   createWorld(level) {
     const W = level.worldWidth;
     this.physics.world.setBounds(0, 0, W, GAME_HEIGHT);
 
+    // Colisión con zonas invisibles; lo visual va aparte (TileSprites escalados)
     const platforms = this.physics.add.staticGroup();
-    const addSolid = (cx, top, w, h, texture) => {
-      const ts = this.add.tileSprite(cx, top + h / 2, w, h, texture);
-      this.physics.add.existing(ts, true);
-      platforms.add(ts);
+    const addSolid = (x, top, w, h) => {
+      const zone = this.add.zone(x, top, w, h).setOrigin(0);
+      this.physics.add.existing(zone, true);
+      platforms.add(zone);
     };
-    addSolid(W / 2, GROUND_TOP, W, GROUND_HEIGHT, 'ground_tile');
-    for (const p of level.platforms) addSolid(p.x, p.y, p.w, p.h, 'platform_tile');
+
+    addSolid(0, GROUND_TOP, W, GROUND_HEIGHT);
+    for (const z of level.zones) {
+      const tex = GROUND_BY_ZONE[z.id] ?? GROUND_BY_ZONE.default;
+      this.pixelTiles(z.from, GROUND_TOP, z.to - z.from, GROUND_HEIGHT, tex).setDepth(-1);
+    }
+
+    for (const p of level.platforms) {
+      const left = p.x - p.w / 2;
+      addSolid(left, p.y, p.w, p.h);
+      this.drawPlatform(left, p.y, p.w);
+    }
 
     this.player = new Player(this, level.spawn.x, level.spawn.y);
     this.physics.add.collider(this.player, platforms);
@@ -78,11 +112,22 @@ export default class GameScene extends Phaser.Scene {
     this.physics.add.overlap(this.player, goal, () => this.conditions.win());
   }
 
+  /** Plataforma flotante en 3 piezas: extremo izq. (32) + centro repetido + extremo der. (32). */
+  drawPlatform(left, top, w) {
+    const cap = 32 * PIXEL_SCALE;
+    const s = PIXEL_SCALE;
+    this.pixelImage(left, top, 'platform_left');
+    if (w > cap * 2) this.pixelTiles(left + cap, top, w - cap * 2, 16 * s, 'platform_mid');
+    this.pixelImage(left + w - cap, top, 'platform_right');
+  }
+
   createCamera(level) {
     const cam = this.cameras.main;
     cam.setBounds(0, 0, level.worldWidth, GAME_HEIGHT);
     cam.startFollow(this.player, true, CAMERA.lerp, CAMERA.lerp);
     cam.setDeadzone(CAMERA.deadzoneW, CAMERA.deadzoneH);
+    // Sincronizar parallax después de que la cámara actualice su scroll en preRender
+    cam.on(Phaser.Cameras.Scene2D.Events.FOLLOW_UPDATE, () => this.updateParallax());
     this.cam = cam;
   }
 
@@ -113,7 +158,6 @@ export default class GameScene extends Phaser.Scene {
     this.conditions.update();
 
     this.updateCamera();
-    this.updateParallax();
     this.updateZone();
     this.updateGauge();
     this.updateDebug(delta);
@@ -122,13 +166,17 @@ export default class GameScene extends Phaser.Scene {
   updateCamera() {
     // Mirada adelantada hacia la dirección del jugador
     const target = -this.player.facing * CAMERA.lookAhead;
-    this.cam.followOffset.x += (target - this.cam.followOffset.x) * CAMERA.lookAheadLerp;
+    const diff = target - this.cam.followOffset.x;
+    this.cam.followOffset.x = Math.abs(diff) < 0.5
+      ? target
+      : this.cam.followOffset.x + diff * CAMERA.lookAheadLerp;
   }
 
   updateParallax() {
-    const sx = this.cam.scrollX;
+    // Mismo redondeo entero que aplica la cámara al mundo para evitar desfase
+    const sx = Math.round(this.cam.scrollX);
     for (let i = 0; i < this.layers.length; i++) {
-      this.layers[i].sprite.tilePositionX = sx * this.layers[i].factor;
+      this.layers[i].sprite.tilePositionX = (sx * this.layers[i].factor) / PIXEL_SCALE;
     }
   }
 
