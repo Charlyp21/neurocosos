@@ -1,0 +1,85 @@
+{
+    "activeFile": "epilepsia.tmx",
+    "expandedProjectPaths": [
+        "."
+    ],
+    "file.lastUsedOpenFilter": "Todos los archivos (*)",
+    "fileStates": {
+        "": {
+            "scaleInDock": 1,
+            "scaleInEditor": 1
+        },
+        "#city-stree": {
+            "scaleInEditor": 1
+        },
+        "#city-street": {
+            "dynamicWrapping": true,
+            "scaleInEditor": 1
+        },
+        "#cs-1": {
+            "dynamicWrapping": false,
+            "scaleInEditor": 1
+        },
+        "#edificios": {
+            "scaleInDock": 1
+        },
+        "#mp_cs_tilemap_all": {
+            "scaleInDock": 1
+        },
+        "epilepsia.tmx": {
+            "scale": 2.1371,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 4075.616489635487,
+                "y": 109.02625052641432
+            }
+        },
+        "epilepsia.tmx#cs-1": {
+            "scaleInDock": 1,
+            "scaleInEditor": 1
+        },
+        "epilepsia.tmx#cs-2": {
+            "scaleInDock": 1
+        },
+        "epilepsia.tmx#hospital": {
+            "scaleInEditor": 1
+        },
+        "epilepsia.tmx#mp_cs_props_mexas": {
+            "scaleInDock": 1,
+            "scaleInEditor": 1
+        },
+        "epilepsia.tmx#mp_cs_shadows": {
+            "scaleInDock": 1
+        },
+        "epilepsia.tmx#mp_cs_tilemap_all": {
+            "dynamicWrapping": false,
+            "scaleInEditor": 1
+        },
+        "epilepsia.tmx#tilemap_all": {
+            "scaleInDock": 1
+        }
+    },
+    "last.exportedFilePath": "/home/charly/Proyectos/neurocosos/mapas",
+    "last.imagePath": "/home/charly/Proyectos/neurocosos/src/assets/muchopixel/mp_hospital_tileset_pack_v1.0",
+    "map.height": 17,
+    "map.lastUsedExportFilter": "Archivos CSV (*.csv)",
+    "map.lastUsedFormat": "tmx",
+    "map.tileHeight": 16,
+    "map.tileWidth": 16,
+    "map.width": 750,
+    "openFiles": [
+        "epilepsia.tmx"
+    ],
+    "project": "sin nombre.tiled-project",
+    "recentFiles": [
+        "epilepsia.tmx"
+    ],
+    "tileset.embedInMap": true,
+    "tileset.margin": 0,
+    "tileset.spacing": 0,
+    "tileset.tileSize": {
+        "height": 16,
+        "width": 16
+    },
+    "tileset.type": 0
+}

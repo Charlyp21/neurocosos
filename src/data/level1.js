@@ -1,4 +1,5 @@
 import { GAME_HEIGHT, WORLD_WIDTH, GROUND_HEIGHT } from '../config/balance.js';
+import { PROPS_BY_ZONE } from '../config/art.js';
 
 export const GROUND_TOP = GAME_HEIGHT - GROUND_HEIGHT;
 
@@ -54,12 +55,27 @@ export function buildLevel(seed = 7) {
     x += w + 60 + Math.floor(rnd() * 90);
   }
 
+  // Decoración ambiental por zona (apoyada sobre el suelo, sin colisión)
+  const props = [];
+  for (const z of ZONES) {
+    const pool = PROPS_BY_ZONE[z.id];
+    if (!pool || pool.length === 0) continue;
+    let px = z.from + 180;
+    const limit = Math.min(z.to - 120, WORLD_WIDTH - 320);
+    while (px < limit) {
+      const key = pool[Math.floor(rnd() * pool.length)];
+      props.push({ x: px, y: GROUND_TOP, key });
+      px += 260 + Math.floor(rnd() * 220);
+    }
+  }
+
   return {
     worldWidth: WORLD_WIDTH,
     spawn: { x: 100, y: GROUND_TOP - 60 },
-    goal: { x: WORLD_WIDTH - 80, y: GROUND_TOP - 40 },
+    goal: { x: WORLD_WIDTH - 140, y: GROUND_TOP },
     platforms,
     pills,
+    props,
     zones: ZONES
   };
 }

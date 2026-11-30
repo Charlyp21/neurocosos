@@ -5,7 +5,7 @@ export const PK = {
   toxicLevel: 80,
   lethalLevel: 100,
   ke: 0.06, // 1/s -> vida media ~11.5 s (acelerada por jugabilidad)
-  initialConcentration: 40,
+  initialConcentration: 60, // inicia en el límite superior de la ventana óptima (therapeuticMax)
   // Segundos acumulados bajo el mínimo terapéutico que provocan derrota
   maxTimeBelowMin: 20,
   // Con C en rango, el acumulador baja a esta velocidad (x tiempo real)

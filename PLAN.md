@@ -129,7 +129,7 @@ Estado actual del código: prototipo en `main.js` con `Pharmacokinetics`, medido
 - [x] `Player` con máquina de estados (idle/run/jump/fall; seizure/dizzy se añaden en Fase 4)
 - [x] Mejoras de feel: coyote time, jump buffer, salto de altura variable
 - [x] Soporte táctil (botones virtuales en pantalla) además de teclado
-- [ ] (Provisional hecho: `data/level1.js` genera un nivel de 12000 px con el mismo contenido) Tilemap en **Tiled** (JSON) con capas: fondo, colisión, objetos (spawn, pastillas, meta, hazards)
+- [x] Tilemap en **Tiled** (`mapas/epilepsia.tmx` → `public/assets/maps/epilepsia.json` vía `scripts/prepare_map.py`) con capas de arte, colisión sólida y plataformas one-way, tutoriales emergentes (`tut 1`, `tut 2`) y meta
 - [x] Cámara con seguimiento (`startFollow`, lerp, bounds del mapa); parallax de fondo
 - [ ] Zonas del mapa del Nivel 1 (casa → calle → cruce de avenida → zona con gente → escuela)
 
@@ -193,7 +193,7 @@ Estado actual del código: prototipo en `main.js` con `Pharmacokinetics`, medido
 |---|---|---|
 | `therapeuticMin` / `therapeuticMax` | 20 / 60 | |
 | `toxicLevel` / `lethalLevel` | 80 / 100 | |
-| `ke` | 0.06 /s | vida media ≈ 11.5 s (acelerada para jugabilidad) |
+| `ke` | 0.06 /s | vida media ≈ 11.5 s (acelerada para jugabilidad); `initialConcentration = 60` |
 | Dosis pastilla | 25 | Dos pastillas seguidas desde el mínimo no son letales |
 | Tiempo máx. bajo min antes de derrota | 20 s | Se recupera a 1.5x al volver a rango |
 | Aura empieza tras | 3 s bajo min | |
@@ -221,6 +221,13 @@ Estado actual del código: prototipo en `main.js` con `Pharmacokinetics`, medido
 
 | Fecha | Cambio |
 |---|---|
+| 2026-11-30 | Ajuste de balance PK: `ke` restaurado a `0.06` (vida media ≈ 11.5 s) e inicio en `initialConcentration = 60` (tope de la ventana óptima) |
+| 2026-11-30 | Ajuste de balance PK: `ke` 0.04 → 0.05 (vida media ≈ 13.9 s, punto intermedio) |
+| 2026-11-30 | Ajuste de balance PK: `ke` 0.06 → 0.04 (vida media ≈ 17.3 s, caída más lenta) |
+| 2026-11-30 | Sistema de síntomas controlados por concentración plasmática (`SymptomManager`, `src/data/symptoms.json`, `SymptomAudio`, `SymptomOverlay`, `SymptomEffects`, cámara HUD separada, sprint/estamina e input lag, 6 tests unitarios nuevos) |
+| 2026-11-30 | Integración del mapa de Tiled (`epilepsia.tmx` → `epilepsia.json` con `scripts/prepare_map.py`), colisiones sólidas y one-way, fuente `BoldPixels`, tutoriales emergentes con iconos de teclado (`tut 1`, `tut 2`), meta de victoria y enlace completo con `MenuScene` |
+| 2026-11-30 | `MenuScene` de inicio con fondo Biblioteca Central, logo Neurocosos, botón Jugar (Tiny Wonder UI Free), modal de ajustes/efectos reducidos y transición al nivel previo (`scripts/prepare_ui.py`) |
+| 2026-11-23 | Migración a Mucho Pixels (BLUE Pack Series): `scripts/prepare_muchopixel.py`, tilesets limpios 16×16 para Tiled (`city_street_1`, `city_street_2`, `hospital`), jugador 64×64 con 7 animaciones, parallax diurno, suelos/plataformas/props/meta en el nivel de prueba |
 | 2026-10-21 | Módulo `Pharmacokinetics`, medidor y prototipo jugable (jugador, plataformas, pastillas) |
 | 2026-11-04 | Creación de este plan |
 | 2026-11-09 | Arte de City Mega Pack (GrafxKid): `scripts/extract_city_mega.py`, jugador (chica), suelo por zona, plataformas en 3 piezas, parallax de 3 capas a x2 |

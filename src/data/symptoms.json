@@ -1,0 +1,220 @@
+{
+  "therapeuticWindow": {
+    "min": 45,
+    "max": 85
+  },
+  "symptoms": [
+    {
+      "id": "SYM_SCREEN_TREMOR",
+      "type": "subtherapeutic",
+      "title": "Temblor visual",
+      "reason": "Tu dosis bajó del rango terapéutico: la tensión física hace vibrar tu vista.",
+      "icon": "sym_alert",
+      "activateThreshold": 44,
+      "deactivateThreshold": 49,
+      "maxEffectAt": 5,
+      "params": {
+        "minAmplitudePx": 1.4,
+        "maxAmplitudePx": 7.5
+      }
+    },
+    {
+      "id": "SYM_TACHYCARDIA",
+      "type": "subtherapeutic",
+      "title": "Taquicardia",
+      "reason": "Concentración baja: el sistema nervioso se acelera y sube tu ritmo cardíaco.",
+      "icon": "sym_heart",
+      "activateThreshold": 42,
+      "deactivateThreshold": 47,
+      "maxEffectAt": 8,
+      "params": {
+        "minPlaybackRate": 1.0,
+        "maxPlaybackRate": 1.65,
+        "minGain": 0.2,
+        "maxGain": 0.8,
+        "maxVignetteAlpha": 0.52
+      }
+    },
+    {
+      "id": "SYM_MOTOR_RESTLESSNESS",
+      "type": "subtherapeutic",
+      "title": "Inquietud motora",
+      "reason": "Nivel subterapéutico: la ansiedad provoca micro-desvíos al caminar.",
+      "icon": "sym_sweat",
+      "activateThreshold": 40,
+      "deactivateThreshold": 45,
+      "maxEffectAt": 15,
+      "params": {
+        "maxDriftRatio": 0.3,
+        "frequency": 7.5
+      }
+    },
+    {
+      "id": "SYM_INTRUSIVE_THOUGHTS",
+      "type": "subtherapeutic",
+      "title": "Pensamientos intrusivos",
+      "reason": "Sin suficiente medicamento aparecen preocupaciones constantes que te distraen.",
+      "icon": "sym_eye",
+      "activateThreshold": 38,
+      "deactivateThreshold": 43,
+      "maxEffectAt": 12,
+      "params": {
+        "minIntervalMs": 1700,
+        "maxIntervalMs": 4500,
+        "durationMs": 2800,
+        "messages": [
+          "¿Y si llego tarde?",
+          "Todos me están viendo...",
+          "¿Traje mis apuntes?",
+          "¿Cerré bien la puerta?",
+          "No puedo concentrarme...",
+          "¿Y si me pasa algo aquí?"
+        ]
+      }
+    },
+    {
+      "id": "SYM_TUNNEL_VISION",
+      "type": "subtherapeutic",
+      "title": "Visión de túnel",
+      "reason": "Estrés elevado por dosis baja: tu campo visual se estrecha progresivamente.",
+      "icon": "sym_eye",
+      "activateThreshold": 30,
+      "deactivateThreshold": 35,
+      "maxEffectAt": 5,
+      "params": {
+        "mode": "radial",
+        "minRadiusRatio": 0.1,
+        "maxRadiusRatio": 0.42,
+        "minOuterAlpha": 0.52,
+        "maxOuterAlpha": 0.96
+      }
+    },
+    {
+      "id": "SYM_HYPERVIGILANCE",
+      "type": "subtherapeutic",
+      "title": "Hipervigilancia social",
+      "reason": "Ansiedad intensa: percibes que las personas cercanas te observan todo el tiempo.",
+      "icon": "sym_eye",
+      "activateThreshold": 28,
+      "deactivateThreshold": 33,
+      "maxEffectAt": 10,
+      "params": {
+        "minRadiusPx": 140,
+        "maxRadiusPx": 220
+      }
+    },
+    {
+      "id": "SYM_DEREALIZATION",
+      "type": "subtherapeutic",
+      "title": "Desrealización",
+      "reason": "Concentración muy baja: el entorno pierde color y nitidez por desconexión.",
+      "icon": "sym_alert",
+      "activateThreshold": 25,
+      "deactivateThreshold": 30,
+      "maxEffectAt": 8,
+      "params": {
+        "minSaturatePct": 22,
+        "maxBlurPx": 2.0,
+        "maxContrastPct": 125
+      }
+    },
+    {
+      "id": "SYM_SENSORY_OVERLOAD",
+      "type": "subtherapeutic",
+      "title": "Sobrecarga sensorial",
+      "reason": "Dosis crítica: los ruidos urbanos se amplifican y resultan abrumadores.",
+      "icon": "sym_sound_wave",
+      "activateThreshold": 24,
+      "deactivateThreshold": 29,
+      "maxEffectAt": 8,
+      "params": {
+        "highShelfFreqHz": 2200,
+        "maxShelfGainDb": 10,
+        "onomatopoeias": [
+          "¡PIII!",
+          "murmullo...",
+          "pasos",
+          "¡CLAXON!",
+          "zumbido..."
+        ]
+      }
+    },
+    {
+      "id": "SYM_SLIPPERY_INPUT",
+      "type": "subtherapeutic",
+      "title": "Controles resbaladizos",
+      "reason": "Nerviosismo y sudoración palmar por dosis baja: cuesta frenar con precisión.",
+      "icon": "sym_sweat",
+      "activateThreshold": 22,
+      "deactivateThreshold": 27,
+      "maxEffectAt": 8,
+      "params": {
+        "minDamping": 0.84,
+        "maxDamping": 0.93
+      }
+    },
+    {
+      "id": "SYM_DYSPNEA",
+      "type": "subtherapeutic",
+      "title": "Disnea y fatiga",
+      "reason": "Respiración agitada por ansiedad: correr agota tu energía mucho más rápido.",
+      "icon": "sym_sweat",
+      "activateThreshold": 20,
+      "deactivateThreshold": 25,
+      "maxEffectAt": 8,
+      "params": {
+        "minDrainMultiplier": 1.6,
+        "maxDrainMultiplier": 2.8,
+        "recoveryDurationMs": 1200,
+        "recoverySpeedMultiplier": 0.5
+      }
+    },
+    {
+      "id": "SYM_FREEZE_RESPONSE",
+      "type": "subtherapeutic",
+      "title": "Parálisis momentánea",
+      "reason": "Nivel crítico: en zonas estresantes el cuerpo se bloquea por unos instantes.",
+      "icon": "sym_freeze",
+      "activateThreshold": 10,
+      "deactivateThreshold": 15,
+      "maxEffectAt": 0,
+      "params": {
+        "freezeDurationMs": 550,
+        "cooldownMs": 6000,
+        "tiledZoneType": "stress_trigger"
+      }
+    },
+    {
+      "id": "SYM_DIZZINESS",
+      "type": "supratherapeutic",
+      "title": "Mareo por sobredosis",
+      "reason": "Superaste la ventana terapéutica: el exceso de fármaco altera tu equilibrio.",
+      "icon": "sym_alert",
+      "activateThreshold": 86,
+      "deactivateThreshold": 81,
+      "maxEffectAt": 98,
+      "params": {
+        "maxRotationRad": 0.065,
+        "frequency": 1.8,
+        "maxBlurPx": 1.4
+      }
+    },
+    {
+      "id": "SYM_SEDATION",
+      "type": "supratherapeutic",
+      "title": "Sedación por sobredosis",
+      "reason": "Nivel tóxico de medicamento: causa somnolencia, lentitud y retraso al reaccionar.",
+      "icon": "sym_zzz",
+      "activateThreshold": 90,
+      "deactivateThreshold": 85,
+      "maxEffectAt": 100,
+      "params": {
+        "maxSpeedMultiplier": 0.85,
+        "minSpeedMultiplier": 0.55,
+        "minInputLagMs": 120,
+        "maxInputLagMs": 300,
+        "maxEyelidRatio": 0.34
+      }
+    }
+  ]
+}

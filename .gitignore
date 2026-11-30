@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Python cache (scripts de preparación de assets)
+__pycache__/
+*.pyc

@@ -1,24 +1,33 @@
-// Spritesheet del jugador generado por scripts/extract_city_mega.py a partir de
-// "City Mega Pack" (GrafxKid, dominio público). Frames de 32x32 en una fila,
-// siempre en este orden (sin importar el personaje elegido en el script):
-//   0 idle · 1 parpadeo · 2 paso A · 3 paso B · 4 salto/caída
+// Spritesheet del jugador generado por scripts/prepare_muchopixel.py a partir de
+// Mucho Pixels "Character Animation Asset Pack v1.0".
+// Frames de 64x64 en una sola fila con orden fijo:
+//   0..7   idle (8)
+//   8..15  run (8)
+//   16..17 jump (2)
+//   18..19 fall (2)
+//   20..21 land (2)
+//   22..23 damage (2)
+//   24..31 death (8)
 export const PLAYER_SHEETS = {
-  player: { key: 'player', url: 'assets/sprites/player.png', frame: 32 }
+  player: { key: 'player', url: 'assets/sprites/player.png', frame: 64 }
 };
 
 export const PLAYER_ANIMS = [
-  // Parpadeo ocasional: el frame 0 se repite para alargar la pausa
-  { key: 'idle', sheet: 'player', frames: [0, 0, 0, 0, 0, 0, 0, 0, 1], fps: 6, repeat: -1 },
-  { key: 'run', sheet: 'player', frames: [2, 0, 3, 0], fps: 10, repeat: -1 },
-  { key: 'jump', sheet: 'player', frames: [4], fps: 1, repeat: 0 },
-  { key: 'fall', sheet: 'player', frames: [4], fps: 1, repeat: 0 }
+  { key: 'idle', sheet: 'player', frames: [0, 1, 2, 3, 4, 5, 6, 7], fps: 8, repeat: -1 },
+  { key: 'run', sheet: 'player', frames: [8, 9, 10, 11, 12, 13, 14, 15], fps: 12, repeat: -1 },
+  { key: 'jump', sheet: 'player', frames: [16, 17], fps: 8, repeat: 0 },
+  { key: 'fall', sheet: 'player', frames: [18, 19], fps: 8, repeat: -1 },
+  { key: 'land', sheet: 'player', frames: [20, 21], fps: 10, repeat: 0 },
+  { key: 'damage', sheet: 'player', frames: [22, 23], fps: 8, repeat: 0 },
+  { key: 'death', sheet: 'player', frames: [24, 25, 26, 27, 28, 29, 30, 31], fps: 8, repeat: 0 }
 ];
 
 // Textura/frame inicial del sprite
 export const PLAYER_DEFAULT = { key: 'player', frame: 0 };
 
-// Dentro del frame de 32x32 el personaje ocupa aprox. x 6-26, y 4-31
-// (pies en y = 31). El cuerpo de colisión se ajusta al torso, sin la coleta.
-export const PLAYER_BODY = { width: 12, height: 26, offsetX: 10, offsetY: 6 };
-// Escala entera para mantener el pixel art nítido
+// Dentro del frame de 64x64 el personaje ocupa aprox. x 25-41, y 17-48
+// (pies exactos en y = 48). El cuerpo de colisión se centra en el torso.
+export const PLAYER_BODY = { width: 12, height: 28, offsetX: 26, offsetY: 20 };
+
+// Escala entera para mantener el pixel art nítido (tiles 16px -> 32px)
 export const PLAYER_SCALE = 2;

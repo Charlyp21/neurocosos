@@ -9,40 +9,69 @@ const BUTTONS = {
 };
 
 /**
- * Unifica teclado (flechas / WASD / espacio) y botones táctiles virtuales.
- * Expone left, right, jumpHeld, jumpPressed (flanco de subida).
+ * Unifica teclado (flechas / WASD / espacio / Shift) y botones táctiles virtuales.
+ * Expone left, right, sprint, jumpHeld, jumpPressed (flanco de subida).
+ * Soporta cola FIFO de retraso de controles (input lag) para SYM_SEDATION.
  */
 export default class InputController {
-  constructor(scene) {
+  constructor(scene, { onHudObjectCreated = null } = {}) {
     this.scene = scene;
     this.keys = scene.input.keyboard.addKeys({
       left: 'LEFT', right: 'RIGHT', up: 'UP',
-      a: 'A', d: 'D', w: 'W', space: 'SPACE'
+      a: 'A', d: 'D', w: 'W', space: 'SPACE',
+      shift: 'SHIFT'
     });
 
     this.left = false;
     this.right = false;
+    this.sprint = false;
     this.jumpHeld = false;
     this.jumpPressed = false;
     this._prevJump = false;
+
+    // Estado para input lag (SYM_SEDATION)
+    this.inputLagMs = 0;
+    this.inputQueue = [];
+    this._lastRaw = { left: false, right: false, jump: false, sprint: false };
+    this._applied = { left: false, right: false, jump: false, sprint: false };
 
     this.touchEnabled = !!scene.sys.game.device.input.touch;
     if (this.touchEnabled) {
       scene.input.addPointer(2); // multitáctil: mover + saltar a la vez
       for (const b of Object.values(BUTTONS)) {
-        scene.add.rectangle(b.x + b.w / 2, b.y + b.h / 2, b.w, b.h, 0xffffff, 0.15)
+        const rect = scene.add.rectangle(b.x + b.w / 2, b.y + b.h / 2, b.w, b.h, 0xffffff, 0.15)
           .setStrokeStyle(2, 0xffffff, 0.4).setScrollFactor(0).setDepth(100);
-        scene.add.text(b.x + b.w / 2, b.y + b.h / 2, b.label, { fontSize: '36px', color: '#ffffff' })
+        const txt = scene.add.text(b.x + b.w / 2, b.y + b.h / 2, b.label, { fontSize: '36px', color: '#ffffff' })
           .setOrigin(0.5).setScrollFactor(0).setDepth(101).setAlpha(0.6);
+        if (onHudObjectCreated) {
+          onHudObjectCreated(rect);
+          onHudObjectCreated(txt);
+        }
       }
     }
   }
 
-  update() {
+  /**
+   * Configura el retraso de controles en milisegundos.
+   * Al volver a 0, vacía la cola y sincroniza inmediatamente con el estado real.
+   */
+  setInputLag(lagMs) {
+    const next = Math.max(0, lagMs || 0);
+    if (next === 0 && this.inputLagMs > 0) {
+      this.inputQueue.length = 0;
+      const raw = this._readRaw();
+      this._lastRaw = { ...raw };
+      this._applied = { ...raw };
+    }
+    this.inputLagMs = next;
+  }
+
+  _readRaw() {
     const k = this.keys;
     let left = k.left.isDown || k.a.isDown;
     let right = k.right.isDown || k.d.isDown;
     let jump = k.up.isDown || k.w.isDown || k.space.isDown;
+    const sprint = k.shift.isDown;
 
     if (this.touchEnabled) {
       const pointers = this.scene.input.manager.pointers;
@@ -55,11 +84,41 @@ export default class InputController {
       }
     }
 
-    this.left = left;
-    this.right = right;
-    this.jumpHeld = jump;
-    this.jumpPressed = jump && !this._prevJump;
-    this._prevJump = jump;
+    return { left, right, jump, sprint };
+  }
+
+  update(now = performance.now()) {
+    const raw = this._readRaw();
+
+    if (this.inputLagMs > 0) {
+      const changed =
+        raw.left !== this._lastRaw.left ||
+        raw.right !== this._lastRaw.right ||
+        raw.jump !== this._lastRaw.jump ||
+        raw.sprint !== this._lastRaw.sprint;
+
+      if (changed) {
+        this._lastRaw = { ...raw };
+        this.inputQueue.push({
+          executeAt: now + this.inputLagMs,
+          state: { ...raw }
+        });
+      }
+
+      while (this.inputQueue.length > 0 && this.inputQueue[0].executeAt <= now) {
+        this._applied = this.inputQueue.shift().state;
+      }
+    } else {
+      this._lastRaw = { ...raw };
+      this._applied = raw;
+    }
+
+    this.left = this._applied.left;
+    this.right = this._applied.right;
+    this.sprint = this._applied.sprint;
+    this.jumpHeld = this._applied.jump;
+    this.jumpPressed = this._applied.jump && !this._prevJump;
+    this._prevJump = this._applied.jump;
   }
 
   _hit(b, p) {

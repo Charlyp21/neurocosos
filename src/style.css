@@ -1,3 +1,11 @@
+@font-face {
+  font-family: 'BoldPixels';
+  src: url('./utils/BoldPixels.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
 html,
 body {
   margin: 0;
@@ -7,6 +15,7 @@ body {
 }
 
 #app {
+  position: relative;
   width: 100vw;
   height: 100vh;
 }
@@ -15,4 +24,60 @@ canvas {
   display: block;
   image-rendering: pixelated;
   touch-action: none;
+}
+
+.symptom-thoughts-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 20;
+}
+
+.intrusive-thought {
+  position: absolute;
+  max-width: 240px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: rgba(18, 12, 30, 0.82);
+  border: 1px solid rgba(226, 198, 255, 0.45);
+  color: #f4e9ff;
+  font-family: 'BoldPixels', monospace;
+  font-size: 14px;
+  line-height: 1.25;
+  text-shadow: 0 1px 2px #000;
+  opacity: 0;
+  animation-name: intrusiveThoughtFade;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: forwards;
+}
+
+.intrusive-thought--reduced {
+  animation-name: intrusiveThoughtFadeReduced;
+}
+
+@keyframes intrusiveThoughtFade {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  18% {
+    opacity: 0.92;
+    transform: translateY(0) scale(1);
+  }
+  78% {
+    opacity: 0.88;
+    transform: translateY(-4px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+  }
+}
+
+@keyframes intrusiveThoughtFadeReduced {
+  0% { opacity: 0; }
+  20% { opacity: 0.85; }
+  80% { opacity: 0.85; }
+  100% { opacity: 0; }
 }

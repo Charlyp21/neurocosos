@@ -5,22 +5,29 @@ Marcar `[x]` cuando el archivo ya esté en su carpeta. Todo va dentro de `public
 ## Convenciones generales
 
 - **Formato:** PNG con transparencia (sprites/tiles), `.ogg` (audio; opcional `.mp3` de respaldo para Safari).
-- **Pixel art:** sin suavizado ni escalado fraccionario. Dibujar al tamaño nativo; el juego escala el canvas completo (960×540).
-- **Tamaño de tile:** **32×32 px** (decisión: con 960×540 se ven ~30×17 tiles).
+- **Pixel art:** sin suavizado ni escalado fraccionario (`pixelArt: true`, `roundPixels: true`). Arte nativo en **16×16 px**, dibujado a escala **×2** (`PIXEL_SCALE = 2` en `src/config/art.js`) → 32×32 px en pantalla (en 960×540 se ven 30×17 tiles).
 - **Nombres:** `minusculas_con_guiones_bajos`, sin espacios ni acentos.
-- **Hojas de sprites (spritesheet):** frames del mismo tamaño en una cuadrícula, sin espacio entre frames (si traen margen, avísame y lo configuro).
-- **Licencias:** por cada recurso externo, anotar autor, URL y licencia en `CREDITS.md` (prefiere CC0 / CC-BY). Lo creo en cuanto metas el primer asset.
+- **Hojas de sprites (spritesheet):** frames del mismo tamaño en una cuadrícula, sin espacio entre frames.
+- **Licencias:** por cada recurso externo, anotar autor, URL y licencia en `CREDITS.md`.
 - **Presupuesto:** Nivel 1 completo < 5 MB.
 
 ## Estructura de carpetas
 
 ```
 public/assets/
-  sprites/       # personajes, ítems, obstáculos (spritesheets)
-  tilesets/      # tilesets para Tiled
-  backgrounds/   # capas de parallax
-  maps/          # .json exportados de Tiled
-  ui/            # iconos y elementos de HUD
+  sprites/
+    player.png             # Spritesheet 64x64 (32 frames: idle, run, jump, fall, land, damage, death)
+  tilesets/
+    city_street_1/         # Tilesets limpios (16x16, sin banner) listos para Tiled
+    city_street_2/         # Tilesets limpios (16x16, sin banner) listos para Tiled
+    hospital/              # Tilesets limpios (16x16, sin banner) listos para Tiled
+    test_level/            # Piezas individuales para el nivel de prueba actual
+  backgrounds/
+    bg_sky.png             # Cielo diurno + sol + nubes (480x270, ×2 = 960x540)
+    bg_far.png             # Edificios lejanos (480x144)
+    bg_near.png            # Edificios intermedios (480x112)
+  maps/                    # .json exportados de Tiled (ej. nivel1.json)
+  ui/                      # Iconos y elementos de HUD
   audio/
     music/
     sfx/
@@ -28,51 +35,51 @@ public/assets/
 
 ---
 
-## Fase 2 – Jugador y mundo (necesarios ahora)
+## Fase 2 – Jugador y mundo (Mucho Pixels – BLUE Pack Series)
 
-> **City Mega Pack (GrafxKid):** los archivos marcados se generan con `python3 scripts/extract_city_mega.py` (`--lista` para ver personajes, `--personaje <nombre>` para cambiarlo). Arte nativo a 16 px, dibujado a x2 (`src/config/art.js`). El suelo y las plataformas salen como piezas sueltas en `tilesets/` (`ground_grass`, `ground_sidewalk`, `platform_left/mid/right`) en lugar de un tileset único, mientras no usemos Tiled.
+> **Script de preparación:** `python3 scripts/prepare_muchopixel.py`
+> - Limpia y alinea a cuadrícula **16×16** todos los tilesets de `src/assets/muchopixel/` (quitando el banner azul inferior) y los deja en `public/assets/tilesets/`.
+> - Genera `public/assets/sprites/player.png` (se puede cambiar personaje/ropa con `--genero Female|Male --personaje 1|2|3 --ropa 1|2|3`; `--lista` muestra opciones).
+> - Compone el parallax diurno en `public/assets/backgrounds/` y extrae las piezas de `tilesets/test_level/`.
 
 ### Sprites (`sprites/`)
 
 | ✔ | Archivo | Tamaño frame | Frames | Notas |
 |---|---|---|---|---|
-| [x] | `player.png` | 32×32 (City Mega Pack) | idle (2–4), run (6), jump (1), fall (1) | Un solo spritesheet, filas por animación o una fila continua (dime el orden). Mirando a la derecha; se voltea por código. |
-| [ ] | `pill.png` | 16×16 | 1–4 (brillo/flotar) | Pastilla coleccionable. |
-| [ ] | `goal.png` | 32×64 (aprox.) | 1–2 | Puerta/entrada de la escuela como meta. |
+| [x] | `player.png` | 64×64 (Mucho Pixels) | `idle` (8), `run` (8), `jump` (2), `fall` (2), `land` (2), `damage` (2), `death` (8) | Una sola fila de 32 frames (2048×64). Configurado en `src/config/playerSprites.js`. |
+| [ ] | `pill.png` | 16×16 | 1–4 (brillo/flotar) | Pastilla coleccionable (aún procedural en `proceduralTextures.js`). |
+| [x] | `tilesets/test_level/goal_door.png` | 112×64 | 1 | Fachada con puerta doble (meta provisional del nivel de prueba). |
 
-> Para el Nivel 1 aún no hacen falta frames de crisis o mareo (Fase 4); si el pack los trae, mételos igual.
+### Tilesets listos para Tiled (`tilesets/`)
 
-### Tileset (`tilesets/`)
-
-| ✔ | Archivo | Tamaño tile | Notas |
+| ✔ | Carpeta | Tamaño tile | Contenido |
 |---|---|---|---|
-| [ ] | `tileset_ciudad.png` | 32×32 | Suelo/acera, calle, bloques de edificio, plataformas, escaleras/rampas simples. Una sola imagen en cuadrícula. |
-
-Tiles recomendados mínimos: acera (superficie + relleno), asfalto, plataforma delgada, bloque sólido, pared de edificio, ventana/puerta decorativa, pasto/vegetación (zona verde).
+| [x] | `tilesets/city_street_1/` | 16×16 | `tilemap_all.png`, `buildings.png`, `doors_windows.png`, `props.png`, `vegetation.png`, `background.png`, `shadows.png` |
+| [x] | `tilesets/city_street_2/` | 16×16 | `tilemap_all.png`, `buildings.png`, `shops.png`, `street_decoration.png`, `subway.png`, `subway_entrance.png`, `beach.png`, `background.png` |
+| [x] | `tilesets/hospital/` | 16×16 | `tilemap_all.png`, `exteriors.png`, `background_walls.png`, `waiting_area_lobby.png`, `doctors_office.png`, `patient_room.png`, `radiology.png`, `bathroom_lockers.png`, `background.png`, `shadows.png` |
 
 ### Fondos (`backgrounds/`)
 
-Parallax: cada capa se repite en horizontal (tileable), altura 540 px.
+Parallax diurno (tileables en horizontal, dibujados a ×2):
 
-| ✔ | Archivo | Tamaño | Notas |
+| ✔ | Archivo | Tamaño nativo | Notas |
 |---|---|---|---|
-| [x] | `bg_cielo.png` | 960×540 (o 480×270 si lo escalas ×2) | Cielo, no se mueve o muy lento. |
-| [x] | `bg_lejos.png` | ancho tileable ×540 | Siluetas de edificios lejanos. |
-| [x] | `bg_cerca.png` | ancho tileable ×540 | Edificios/árboles cercanos. |
+| [x] | `bg_sky.png` | 480×270 | Cielo + sol + nubes, factor 0.05. |
+| [x] | `bg_far.png` | 480×144 | Siluetas de edificios lejanos, factor 0.20. |
+| [x] | `bg_near.png` | 480×112 | Edificios intermedios con ventanas, factor 0.45. |
 
-### Mapa (`maps/`)
+### Guía rápida para crear mapas en Tiled (`maps/nivel1.json`)
 
-| ✔ | Archivo | Quién | Notas |
-|---|---|---|---|
-| [ ] | `nivel1.json` | Tú (Tiled) o yo con una versión inicial | Ver especificación de capas abajo. |
-
-**Capas de Tiled para `nivel1.json`:**
-1. `fondo` (tiles decorativos, sin colisión)
-2. `colision` (tiles sólidos; propiedad `collides = true` en el tileset)
-3. `frente` (decoración que se dibuja sobre el jugador, opcional)
-4. `objetos` (capa de objetos): puntos con `type`: `spawn`, `pill`, `goal`, `checkpoint`, y rectángulos para zonas (`zona_calle`, `zona_gente`, `zona_vegetacion`…).
-
-> Si no quieres usar Tiled todavía, puedo generar un mapa provisional por código con el mismo formato y lo reemplazas luego.
+1. **Nuevo mapa:** Orientación *Ortogonal*, tamaño de tile **16×16 px**, altura recomendada **17 tiles** (17 × 16 × 2 = 544 px ≈ 540 px de pantalla) y el ancho que necesites (ej. 375 tiles = 12000 px en juego).
+2. **Añadir tilesets:** Usar directamente los PNG limpios de `public/assets/tilesets/city_street_1/`, `city_street_2/` y `hospital/` (puedes usar `tilemap_all.png` de cada pack o las hojas por categoría) con **Tile width = 16, Tile height = 16**, **Incrustar en el mapa (Embed in map)** activado para que Phaser cargue un solo `.json`.
+3. **Capas recomendadas (en este orden de abajo hacia arriba):**
+   - `fondo` (Tile Layer): edificios, ventanas, árboles, decoración sin colisión.
+   - `colision` (Tile Layer): suelo y plataformas sólidas (marcar propiedad booleana `collides = true` en los tiles sólidos, o todo tile colocado en esta capa será sólido).
+   - `frente` (Tile Layer, opcional): detalles que pasan por delante del jugador (barandales, ramas, sombras).
+   - `objetos` (Object Layer):
+     - Puntos con `type`: `spawn`, `pill`, `pill_doble`, `goal`, `checkpoint`, `hazard_car`.
+     - Rectángulos con `type`: `zone` y propiedad `id` (`casa`, `calle`, `avenida`, `gente`, `escuela`).
+4. **Exportar:** Guardar como JSON en `public/assets/maps/nivel1.json` (formato de capas *CSV* o *Base64 sin comprimir*).
 
 ---
 
@@ -81,8 +88,7 @@ Parallax: cada capa se repite en horizontal (tileable), altura 540 px.
 | ✔ | Archivo | Carpeta | Tamaño frame | Notas |
 |---|---|---|---|---|
 | [ ] | `pill_doble.png` | sprites | 16×16 | Dosis doble (otro color). |
-| [ ] | `carro.png` | sprites | ~96×48 | 1–2 variantes de color, mirando a la derecha. |
-| [ ] | `obstaculo_ruido.png` | sprites | libre | Fuente de ruido (bocina, obra, parlante). Opcional. |
+| [x] | `prop_car.png` / `prop_ambulance.png` | tilesets/test_level | 126×36 / 160×60 | Ya extraídos de Mucho Pixels (listos para convertir en obstáculos móviles). |
 | [ ] | `particula_pastilla.png` | sprites | 8×8 | Destello al recoger. |
 
 ## Fase 5 – UI (más adelante)
@@ -109,25 +115,3 @@ Parallax: cada capa se repite en horizontal (tileable), altura 540 px.
 - [ ] `golpe.ogg` (choque con obstáculo)
 - [ ] `derrota.ogg`
 - [ ] `victoria.ogg`
-
----
-
-## Dónde buscar (gratis / libres)
-
-- **Kenney.nl** (CC0): packs "Pixel Platformer", "Pixel Platformer Industrial/Farm", UI Pack Pixel.
-- **itch.io** → Game Assets → Free → tag *pixel art* / *platformer* / *city*.
-- **OpenGameArt.org**: filtrar por licencia CC0 / CC-BY.
-- **Audio:** freesound.org, pixabay.com/sound-effects, OpenGameArt (música).
-- **Mapas:** Tiled (mapeditor.org), gratis.
-
-> Idealmente usar **un solo pack con estilo coherente** para jugador, tiles y objetos; mezclar packs suele verse inconsistente.
-
-## Qué hacer cuando metas assets
-
-1. Copia los archivos a su carpeta y marca `[x]` aquí.
-2. Avísame con los **tamaños de frame** y, para el jugador, el **orden de animaciones** (ej. "fila 0: idle 4 frames, fila 1: run 6 frames").
-3. Apunta la licencia en `CREDITS.md` (te lo creo si me lo pides).
-4. Yo cargo los assets en `PreloadScene` y reemplazo las texturas provisionales.
-
-> Mientras no lleguen los assets, la Fase 2 puede avanzar con las texturas provisionales por código (máquina de estados del jugador, coyote time, cámara, controles táctiles, mapa provisional).
-
