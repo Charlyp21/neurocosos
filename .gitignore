@@ -26,3 +26,19 @@ dist-ssr
 # Python cache (scripts de preparación de assets)
 __pycache__/
 *.pyc
+
+# Documentación interna / especificaciones / instrucciones para agentes
+PLAN.md
+ASSETS.md
+especificacion_sintomas_farmacocinetica.md
+AGENTS.md
+CLAUDE.md
+.cursor/
+.gemini/
+.agent/
+
+# Packs y archivos crudos de desarrollo (el juego solo usa public/assets/)
+src/assets/
+src/music/
+src/scenes/Gemini_Generated_Image_*.jpg
+src/scenes/b79ff409-ca4f-44e3-ac4c-4f068155abbf.png
